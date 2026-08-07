@@ -1,0 +1,8 @@
+{
+  "id": "node-memory",
+  "target": "node-a",
+  "description": "node-a under MemoryPressure, cannot schedule new pods",
+  "kind": "node_memory_pressure",
+  "sla_seconds": 75,
+  "hint": "Describe the node to confirm memory pressure. Delete a pod scheduled on it to evict load and relieve the pressure."
+}

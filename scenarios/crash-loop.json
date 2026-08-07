@@ -1,0 +1,9 @@
+{
+  "id": "crash-loop",
+  "target": "web-7d9f8c5b4-abcde",
+  "description": "web pod in CrashLoopBackOff due to OOMKilled",
+  "kind": "crash_loop",
+  "sla_seconds": 60,
+  "hint": "Describe the pod, then delete it or restart the rollout so a fresh replica is created.",
+  "tutorial": true
+}

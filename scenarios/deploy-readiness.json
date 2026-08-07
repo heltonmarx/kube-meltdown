@@ -1,0 +1,8 @@
+{
+  "id": "deploy-readiness",
+  "target": "web",
+  "description": "web deployment stalled on misconfigured readiness probe (0 ready)",
+  "kind": "deploy_readiness",
+  "sla_seconds": 70,
+  "hint": "The rollout is stalled because the readiness probe fails. Run 'edit deployment web' to patch the probe and recover."
+}

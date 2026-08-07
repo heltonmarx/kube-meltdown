@@ -1,0 +1,8 @@
+{
+  "id": "hpa-stuck",
+  "target": "web",
+  "description": "HPA web not scaling despite high CPU (replicas stuck)",
+  "kind": "hpa_stuck",
+  "sla_seconds": 80,
+  "hint": "Describe the HPA to see CPU vs target. Scale the deployment to force the HPA to recover."
+}

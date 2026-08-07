@@ -1,0 +1,8 @@
+{
+  "id": "stuck-pvc",
+  "target": "data-db",
+  "description": "PVC data-db stuck in Pending (missing StorageClass)",
+  "kind": "stuck_pvc",
+  "sla_seconds": 90,
+  "hint": "Describe the PVC, then delete it so a new volume can be provisioned and bind."
+}
