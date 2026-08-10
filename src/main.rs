@@ -65,7 +65,7 @@ fn run(
                         KeyCode::Char(c) if c == 'c' && key.modifiers.contains(KeyModifiers::CONTROL) => {
                             return Ok(());
                         }
-                        KeyCode::Char(c) if app.game_state == GameState::Finished => {
+                        KeyCode::Char(_c) if app.game_state == GameState::Finished => {
                             // On the summary screen any key dismisses.
                             return Ok(());
                         }
