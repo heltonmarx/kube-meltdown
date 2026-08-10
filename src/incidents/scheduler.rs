@@ -37,20 +37,22 @@ pub fn build_shift(
     sequence
 }
 
-/// Activates any awaiting incidents whose trigger time has arrived.
+/// Activates the first awaiting incident whose trigger time has arrived.
 ///
-/// Returns the ids of the incidents that just triggered.
-pub fn trigger_due(incidents: &mut VecDeque<Incident>, elapsed_seconds: u64) -> Vec<String> {
-    let mut triggered = Vec::new();
-    for incident in incidents.iter_mut() {
-        if incident.state == IncidentState::AwaitingTrigger
-            && elapsed_seconds >= incident.trigger_after_seconds
-        {
-            incident.state = IncidentState::Active;
-            triggered.push(incident.id.clone());
-        }
-    }
-    triggered
+/// The game plays one incident at a time, so a single due incident is made
+/// `Active`; any others that are due stay queued (`AwaitingTrigger`) and will
+/// start on a later call once the current one is resolved.
+///
+/// Returns the id of the incident that just triggered, if any.
+pub fn trigger_due(incidents: &mut VecDeque<Incident>, elapsed_seconds: u64) -> Option<String> {
+    incidents.iter_mut().find_map(|incident| {
+        (incident.state == IncidentState::AwaitingTrigger
+            && elapsed_seconds >= incident.trigger_after_seconds)
+            .then(|| {
+                incident.state = IncidentState::Active;
+                incident.id.clone()
+            })
+    })
 }
 
 /// The first gap between incidents, ~25% of the shift.
@@ -104,9 +106,15 @@ mod tests {
     fn awaits_then_triggers_at_time() {
         let mut incidents = VecDeque::from([sample("a"), sample("b")]);
         incidents[0].trigger_after_seconds = 5;
-        incidents[1].trigger_after_seconds = 10;
-        assert_eq!(trigger_due(&mut incidents, 3).len(), 0);
-        assert_eq!(trigger_due(&mut incidents, 5).len(), 1);
-        assert!(incidents.iter().any(|i| i.state == IncidentState::Active));
+        incidents[1].trigger_after_seconds = 5;
+        assert_eq!(trigger_due(&mut incidents, 3), None);
+        // Only the first due incident becomes active at a time.
+        assert_eq!(trigger_due(&mut incidents, 5), Some("a".to_string()));
+        assert_eq!(incidents[0].state, IncidentState::Active);
+        assert_eq!(incidents[1].state, IncidentState::AwaitingTrigger);
+        // The second starts on a later call once the first is resolved.
+        incidents[0].state = IncidentState::Resolved;
+        assert_eq!(trigger_due(&mut incidents, 5), Some("b".to_string()));
+        assert_eq!(incidents[1].state, IncidentState::Active);
     }
 }

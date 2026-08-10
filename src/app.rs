@@ -206,13 +206,17 @@ impl App {
             return;
         }
 
-        // Trigger any incidents whose time has arrived.
-        let triggered = scheduler::trigger_due(&mut self.incidents, self.elapsed_seconds);
-        if let Some(id) = triggered.first() {
-            for tid in &triggered {
-                spawn_effect(&mut self.cluster, &self.incidents, tid);
-                self.push_log(format!("[ALERT] Incident triggered: {tid}"));
-            }
+        // Trigger an incident if its time has arrived. Only one incident may be
+        // active at a time: if one is still unsolved, later incidents stay queued
+        // until it is resolved, otherwise a second Active incident would never be
+        // tracked (or resolved) and the game would hang on an invisible alert.
+        if self.active_id.is_some() {
+            self.refresh_alert();
+            return;
+        }
+        if let Some(id) = scheduler::trigger_due(&mut self.incidents, self.elapsed_seconds) {
+            spawn_effect(&mut self.cluster, &self.incidents, &id);
+            self.push_log(format!("[ALERT] Incident triggered: {id}"));
             let active = self.incidents.iter().find(|i| i.id == id.as_str()).map(|i| {
                 (i.id.clone(), i.sla_seconds, i.hint.clone())
             });
