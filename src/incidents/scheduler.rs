@@ -31,7 +31,7 @@ pub fn build_shift(
         incident.state = IncidentState::AwaitingTrigger;
         sequence.push_back(incident);
 
-        trigger = trigger + gap.max(1);
+        trigger += gap.max(1);
         gap = (gap as f64 * gap_decay).round().max(1.0) as u64;
     }
     sequence

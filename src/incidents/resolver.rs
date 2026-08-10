@@ -56,16 +56,16 @@ pub fn is_resolved(incident: &Incident, state: &ClusterState) -> bool {
             .is_none_or(|p| p.status == PodStatus::Running),
         super::scenario::IncidentKind::NodeMemoryPressure => state
             .find_node(&incident.target)
-            .map_or(true, |n| n.condition == NodeConditionType::Ready),
+            .is_none_or(|n| n.condition == NodeConditionType::Ready),
         super::scenario::IncidentKind::StuckPvc => state
             .find_pvc(&incident.target)
-            .map_or(true, |p| p.status == PvcStatus::Bound),
+            .is_none_or(|p| p.status == PvcStatus::Bound),
         super::scenario::IncidentKind::HpaStuck => state
             .find_hpa(&incident.target)
-            .map_or(true, |h| h.current_cpu <= h.target_cpu),
+            .is_none_or(|h| h.current_cpu <= h.target_cpu),
         super::scenario::IncidentKind::DeployReadiness => state
             .find_deployment(&incident.target)
-            .map_or(true, |d| d.replicas_ready == d.replicas_desired),
+            .is_none_or(|d| d.replicas_ready == d.replicas_desired),
     }
 }
 

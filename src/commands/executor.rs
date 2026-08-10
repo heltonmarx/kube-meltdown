@@ -177,7 +177,7 @@ fn delete_pod(state: &mut ClusterState, name: &str) -> (String, ExecutedResult) 
 
     let node_under_pressure = state
         .find_node(&pod.node)
-        .map_or(false, |n| n.condition != NodeConditionType::Ready);
+        .is_some_and(|n| n.condition != NodeConditionType::Ready);
 
     // Deleting a healthy pod on a healthy node is destructively incorrect.
     let is_healthy = pod.status == PodStatus::Running;

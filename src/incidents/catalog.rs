@@ -16,7 +16,7 @@ pub fn load_catalog(dir: &Path) -> Vec<Incident> {
     let mut catalog = Vec::new();
     for entry in entries.flatten() {
         let path = entry.path();
-        if path.extension().map_or(true, |e| e != "json") {
+        if path.extension().is_none_or(|e| e != "json") {
             continue;
         }
         if let Some(incident) = load_file(&path) {
