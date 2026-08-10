@@ -2,17 +2,12 @@ use ratatui::layout::{Alignment, Constraint, Rect};
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::widgets::{Block, Borders, Row, Table, TableState};
 
-use crate::cluster::ClusterState;
 use crate::cluster::pod::PodStatus;
+use crate::cluster::ClusterState;
 
 /// Renders the pods table at the top of the screen.
 pub fn render(frame: &mut ratatui::Frame<'_>, area: Rect, state: &ClusterState) {
-    let header = Row::new(vec![
-        "NAME",
-        "STATUS",
-        "RESTARTS",
-        "NODE",
-    ]);
+    let header = Row::new(vec!["NAME", "STATUS", "RESTARTS", "NODE"]);
 
     let rows: Vec<Row> = state
         .pods

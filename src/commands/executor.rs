@@ -40,7 +40,8 @@ pub fn execute(state: &mut ClusterState, command: Command) -> (String, ExecutedR
 }
 
 fn format_pods(state: &ClusterState) -> String {
-    let mut out = String::from("NAME                         READY  STATUS           RESTARTS   NODE");
+    let mut out =
+        String::from("NAME                         READY  STATUS           RESTARTS   NODE");
     for pod in &state.pods {
         let status = pod.status.as_str();
         let ready = if pod.status == PodStatus::Running {
@@ -324,8 +325,10 @@ mod tests {
     #[test]
     fn rollout_restart_unknown_errors() {
         let mut state = ClusterState::seed_default();
-        let (_out, res) =
-            execute(&mut state, Command::RolloutRestartDeployment("nao-existe".into()));
+        let (_out, res) = execute(
+            &mut state,
+            Command::RolloutRestartDeployment("nao-existe".into()),
+        );
         assert!(matches!(res, ExecutedResult::Err(_)));
     }
 
@@ -361,7 +364,10 @@ mod tests {
     #[test]
     fn edit_deployment_restores_replicas() {
         let mut state = ClusterState::seed_default();
-        state.find_deployment_mut("web").unwrap().stall_on_readiness();
+        state
+            .find_deployment_mut("web")
+            .unwrap()
+            .stall_on_readiness();
         let (_out, res) = execute(&mut state, Command::EditDeployment("web".into()));
         assert_eq!(res, ExecutedResult::Ok);
         let dep = state.find_deployment("web").unwrap();
@@ -371,9 +377,11 @@ mod tests {
     #[test]
     fn evicting_pod_relieves_node_pressure() {
         let mut state = ClusterState::seed_default();
-        state.find_node_mut("node-a").unwrap().apply_memory_pressure();
-        let (_out, res) =
-            execute(&mut state, Command::DeletePod("api-6b4d99d5-pqrst".into()));
+        state
+            .find_node_mut("node-a")
+            .unwrap()
+            .apply_memory_pressure();
+        let (_out, res) = execute(&mut state, Command::DeletePod("api-6b4d99d5-pqrst".into()));
         assert_eq!(res, ExecutedResult::Ok);
         assert_eq!(
             state.find_node("node-a").unwrap().condition,

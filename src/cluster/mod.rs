@@ -80,9 +80,7 @@ impl ClusterState {
     /// Used by the UI/incidents to know whether an active incident exists.
     #[allow(dead_code)]
     pub fn broken_pod(&self) -> Option<&Pod> {
-        self.pods
-            .iter()
-            .find(|p| p.status != PodStatus::Running)
+        self.pods.iter().find(|p| p.status != PodStatus::Running)
     }
 
     /// Finds a deployment by exact name.

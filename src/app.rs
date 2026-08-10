@@ -71,9 +71,9 @@ impl App {
             cluster,
             score: Score::new(),
             incidents,
-            log_lines: vec![
-                String::from("kube-meltdown — shift started. Type 'help' to see commands."),
-            ],
+            log_lines: vec![String::from(
+                "kube-meltdown — shift started. Type 'help' to see commands.",
+            )],
             input: String::new(),
             active_alert: None,
             remaining_sla_seconds: None,
@@ -176,7 +176,11 @@ impl App {
     fn refresh_alert(&mut self) {
         match self.active_incident() {
             Some(incident) => {
-                self.active_alert = Some(format!("{}\nHint: {}", incident.alert_line(), incident.hint));
+                self.active_alert = Some(format!(
+                    "{}\nHint: {}",
+                    incident.alert_line(),
+                    incident.hint
+                ));
                 if let (Some(start), Some(sla)) = (self.active_started_at, self.active_sla) {
                     let used = start.elapsed().as_secs();
                     self.remaining_sla_seconds = Some(sla.saturating_sub(used));
@@ -217,9 +221,11 @@ impl App {
         if let Some(id) = scheduler::trigger_due(&mut self.incidents, self.elapsed_seconds) {
             spawn_effect(&mut self.cluster, &self.incidents, &id);
             self.push_log(format!("[ALERT] Incident triggered: {id}"));
-            let active = self.incidents.iter().find(|i| i.id == id.as_str()).map(|i| {
-                (i.id.clone(), i.sla_seconds, i.hint.clone())
-            });
+            let active = self
+                .incidents
+                .iter()
+                .find(|i| i.id == id.as_str())
+                .map(|i| (i.id.clone(), i.sla_seconds, i.hint.clone()));
             if let Some((incident_id, sla, hint)) = active {
                 // Tutorial mode surfaces the incident hint automatically to guide play.
                 if self.tutorial {

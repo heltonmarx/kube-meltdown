@@ -44,7 +44,10 @@ pub fn render(frame: &mut ratatui::Frame<'_>, area: Rect, state: &ClusterState) 
 fn vertical_chunks(area: Rect, count: usize) -> Vec<Rect> {
     Layout::default()
         .direction(Direction::Vertical)
-        .constraints(std::iter::repeat_n(Constraint::Ratio(1, count as u32), count))
+        .constraints(std::iter::repeat_n(
+            Constraint::Ratio(1, count as u32),
+            count,
+        ))
         .split(area)
         .to_vec()
 }

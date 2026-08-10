@@ -11,9 +11,11 @@ pub fn render(frame: &mut ratatui::Frame<'_>, area: Rect, input: &str) {
         .border_type(ratatui::widgets::BorderType::Rounded);
 
     let text = format!("$ {input}_");
-    let paragraph = Paragraph::new(text)
-        .block(block)
-        .style(Style::default().fg(Color::White).add_modifier(Modifier::BOLD));
+    let paragraph = Paragraph::new(text).block(block).style(
+        Style::default()
+            .fg(Color::White)
+            .add_modifier(Modifier::BOLD),
+    );
 
     frame.render_widget(paragraph, area);
 }

@@ -37,9 +37,7 @@ fn setup_terminal() -> io::Result<Terminal<CrosstermBackend<Stdout>>> {
 }
 
 /// Restores the terminal to its original state.
-fn restore_terminal(
-    terminal: &mut Terminal<CrosstermBackend<Stdout>>,
-) -> io::Result<()> {
+fn restore_terminal(terminal: &mut Terminal<CrosstermBackend<Stdout>>) -> io::Result<()> {
     disable_raw_mode()?;
     execute!(terminal.backend_mut(), LeaveAlternateScreen)?;
     terminal.show_cursor()?;
@@ -47,10 +45,7 @@ fn restore_terminal(
 }
 
 /// Main event and rendering loop.
-fn run(
-    terminal: &mut Terminal<CrosstermBackend<Stdout>>,
-    app: &mut App,
-) -> io::Result<()> {
+fn run(terminal: &mut Terminal<CrosstermBackend<Stdout>>, app: &mut App) -> io::Result<()> {
     loop {
         terminal.draw(|frame| {
             ui::widgets::render(frame, app);
@@ -62,7 +57,9 @@ fn run(
             if let Event::Key(key) = event::read()? {
                 if key.kind == KeyEventKind::Press {
                     match key.code {
-                        KeyCode::Char(c) if c == 'c' && key.modifiers.contains(KeyModifiers::CONTROL) => {
+                        KeyCode::Char(c)
+                            if c == 'c' && key.modifiers.contains(KeyModifiers::CONTROL) =>
+                        {
                             return Ok(());
                         }
                         KeyCode::Char(_c) if app.game_state == GameState::Finished => {

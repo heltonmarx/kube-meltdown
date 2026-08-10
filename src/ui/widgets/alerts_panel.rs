@@ -22,9 +22,7 @@ pub fn render(frame: &mut ratatui::Frame<'_>, area: Rect, alert: Option<&str>) {
         ),
     };
 
-    let paragraph = Paragraph::new(text)
-        .block(block)
-        .wrap(Wrap { trim: true });
+    let paragraph = Paragraph::new(text).block(block).wrap(Wrap { trim: true });
 
     frame.render_widget(paragraph, area);
 }

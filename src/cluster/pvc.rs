@@ -40,4 +40,3 @@ impl Pvc {
         self.status = PvcStatus::Bound;
     }
 }
-

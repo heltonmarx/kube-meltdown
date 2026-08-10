@@ -23,10 +23,7 @@ pub enum Command {
     DeletePod(String),
     DeletePvc(String),
     RolloutRestartDeployment(String),
-    ScaleDeployment {
-        name: String,
-        replicas: u32,
-    },
+    ScaleDeployment { name: String, replicas: u32 },
     EditDeployment(String),
     Help,
     Quit,
@@ -76,7 +73,9 @@ pub fn parse(input: &str) -> Result<Command, ParseError> {
                 .next()
                 .ok_or_else(|| ParseError::InvalidArgs("expected restart".to_string()))?;
             if sub != "restart" {
-                return Err(ParseError::InvalidArgs("expected 'rollout restart'".to_string()));
+                return Err(ParseError::InvalidArgs(
+                    "expected 'rollout restart'".to_string(),
+                ));
             }
             let resource = next_resource(&mut tokens)?;
             let target = next_name(&mut tokens)?;
@@ -92,7 +91,10 @@ pub fn parse(input: &str) -> Result<Command, ParseError> {
                 return Err(ParseError::UnknownResource(resource));
             }
             let replicas = parse_replicas(&mut tokens)?;
-            Ok(Command::ScaleDeployment { name: target, replicas })
+            Ok(Command::ScaleDeployment {
+                name: target,
+                replicas,
+            })
         }
         Some("edit") => {
             let resource = next_resource(&mut tokens)?;
@@ -117,22 +119,20 @@ fn next_resource(tokens: &mut impl Iterator<Item = String>) -> Result<String, Pa
 }
 
 /// Reads the next token as a command argument (e.g. an object name).
-fn next_name(
-    tokens: &mut impl Iterator<Item = String>,
-) -> Result<String, ParseError> {
+fn next_name(tokens: &mut impl Iterator<Item = String>) -> Result<String, ParseError> {
     tokens
         .next()
         .ok_or_else(|| ParseError::InvalidArgs("expected a name".to_string()))
 }
 
 /// Parses `--replicas=N` from the remaining tokens.
-fn parse_replicas(
-    tokens: &mut impl Iterator<Item = String>,
-) -> Result<u32, ParseError> {
+fn parse_replicas(tokens: &mut impl Iterator<Item = String>) -> Result<u32, ParseError> {
     let arg = tokens.next().unwrap_or_default();
     let value = arg.strip_prefix("--replicas=").unwrap_or("");
     value.parse::<u32>().map_err(|_| {
-        ParseError::InvalidArgs("expected '--replicas=<int>+ (e.g. scale deployment web --replicas=5)".to_string())
+        ParseError::InvalidArgs(
+            "expected '--replicas=<int>+ (e.g. scale deployment web --replicas=5)".to_string(),
+        )
     })
 }
 
@@ -177,12 +177,18 @@ mod tests {
 
     #[test]
     fn rejects_unknown_resource() {
-        assert!(matches!(parse("get services"), Err(ParseError::UnknownResource(_))));
+        assert!(matches!(
+            parse("get services"),
+            Err(ParseError::UnknownResource(_))
+        ));
     }
 
     #[test]
     fn rejects_unknown_verb() {
-        assert!(matches!(parse("explode pods"), Err(ParseError::UnknownVerb(_))));
+        assert!(matches!(
+            parse("explode pods"),
+            Err(ParseError::UnknownVerb(_))
+        ));
     }
 
     #[test]
@@ -197,7 +203,10 @@ mod tests {
 
     #[test]
     fn rejects_rollout_without_restart() {
-        assert!(matches!(parse("rollout pause deployment web"), Err(ParseError::InvalidArgs(_))));
+        assert!(matches!(
+            parse("rollout pause deployment web"),
+            Err(ParseError::InvalidArgs(_))
+        ));
     }
 
     #[test]
