@@ -6,6 +6,8 @@ You take over a shift and Kubernetes infrastructure incidents start surfacing â€
 
 The game is built in **Rust** with [ratatui](https://ratatui.rs/) (UI) and [crossterm](https://github.com/crossterm-rs/crossterm) (terminal backend).
 
+![kube-meltdown](img/screenshot.png)
+
 ---
 
 ## Features
